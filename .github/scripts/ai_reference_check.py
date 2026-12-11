@@ -70,7 +70,13 @@ def load_allowlist(path):
                 continue
             hits = find_hits(phrase)
             compact = re.sub(r"\W+", "", phrase).lower()
-            if hits and any(re.sub(r"\W+", "", hit[3]).lower() == compact for hit in hits):
+            # Owner exception: Grokipedia profile links stay. Bare "Grok" does not.
+            owner_ok = compact == "grokipedia"
+            if (
+                not owner_ok
+                and hits
+                and any(re.sub(r"\W+", "", hit[3]).lower() == compact for hit in hits)
+            ):
                 errors.append(
                     f"ai-allowlist.txt:{lineno}: {phrase!r} is only a banned term; "
                     "write the surrounding false-positive phrase"
@@ -195,6 +201,16 @@ def self_test():
         problems.append("self-test: policy sentence was not allowlisted")
     if not load_allowlist_rejects_bare_term():
         problems.append("self-test: bare allowlist term was accepted")
+    profile = "https://grokipedia.com/page/karl-hargestam"
+    profile_hits = find_hits(profile)
+    profile_spans = allow_spans(profile, ["grokipedia"])
+    if not profile_hits or not all(covered(h[0], h[1], profile_spans) for h in profile_hits):
+        problems.append("self-test: Grokipedia profile URL was not allowlisted")
+    grok_only = "We use Grok."
+    grok_hits = find_hits(grok_only)
+    grok_spans = allow_spans(grok_only, ["grokipedia"])
+    if not grok_hits or any(covered(h[0], h[1], grok_spans) for h in grok_hits):
+        problems.append("self-test: grokipedia allowlist hid a bare Grok mention")
     return problems
 
 
@@ -203,9 +219,12 @@ def load_allowlist_rejects_bare_term():
     with tempfile.TemporaryDirectory() as tmp:
         path = os.path.join(tmp, "ai-allowlist.txt")
         with open(path, "w", encoding="utf-8") as fh:
-            fh.write("AI\n# comment\n\nNo references to AI on this site (owner's rule).\n")
+            fh.write("AI\ngrok\ngrokipedia\n# comment\n\nNo references to AI on this site (owner's rule).\n")
         phrases, errors = load_allowlist(path)
-    return phrases == ["No references to AI on this site (owner's rule)."] and len(errors) == 1
+    return (
+        phrases == ["grokipedia", "No references to AI on this site (owner's rule)."]
+        and len(errors) == 2
+    )
 
 
 def main():

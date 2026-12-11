@@ -1,0 +1,6 @@
+# False positives for the AI-reference check. One phrase per line.
+# A hit is ignored only when this exact phrase (case-insensitive) contains it.
+# A line that is only a banned term, such as "AI" or "grokipedia", is rejected.
+# The sentence below is the site policy note in README.md.
+
+No references to AI on this site (owner's rule).

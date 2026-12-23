@@ -232,7 +232,10 @@ def check(root, host, max_page_kb):
     else:
         try:
             tree = ET.parse(sitemap)
-            locs = [el.text.strip() for el in tree.iter() if el.tag.endswith("}loc") and el.text]
+            sitemap_ns = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+            image_ns = "{http://www.google.com/schemas/sitemap-image/1.1}"
+            locs = [el.text.strip() for el in tree.iter(f"{sitemap_ns}loc") if el.text]
+            image_locs = [el.text.strip() for el in tree.iter(f"{image_ns}loc") if el.text]
             if not locs:
                 errors.append("sitemap.xml lists no URLs")
             required_locs = [
@@ -242,6 +245,7 @@ def check(root, host, max_page_kb):
                 f"https://{host}/joshua-campaign/",
                 f"https://{host}/books-and-film/",
                 f"https://{host}/speaking/",
+                f"https://{host}/photos/",
             ]
             for req in required_locs:
                 if req not in locs:
@@ -255,6 +259,21 @@ def check(root, host, max_page_kb):
                 target = resolve(root, os.path.join(root, "index.html"), loc, host)
                 if target and not exists_as_page(target):
                     errors.append(f"sitemap.xml URL {loc!r} has no matching page")
+            required_images = [
+                f"https://{host}/assets/karl-hargestam-portrait.jpg",
+                f"https://{host}/assets/karl-hargestam-preaching-stage.jpg",
+                f"https://{host}/assets/karl-and-jennifer-hargestam-pcg.jpg",
+            ]
+            for req in required_images:
+                if req not in image_locs:
+                    errors.append(f"sitemap.xml missing image {req}")
+            for loc in image_locs:
+                if urlsplit(loc).hostname != host:
+                    errors.append(f"sitemap.xml image URL {loc!r} is not on {host}")
+                    continue
+                target = resolve(root, os.path.join(root, "index.html"), loc, host)
+                if not target or not os.path.isfile(target):
+                    errors.append(f"sitemap.xml image URL {loc!r} has no matching file")
         except ET.ParseError as exc:
             errors.append(f"sitemap.xml is not valid XML ({exc})")
 

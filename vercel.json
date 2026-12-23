@@ -112,6 +112,16 @@
       "statusCode": 301
     },
     {
+      "source": "/press-kit",
+      "destination": "/photos/",
+      "statusCode": 301
+    },
+    {
+      "source": "/press-kit/",
+      "destination": "/photos/",
+      "statusCode": 301
+    },
+    {
       "source": "/events",
       "destination": "/speaking/",
       "statusCode": 301

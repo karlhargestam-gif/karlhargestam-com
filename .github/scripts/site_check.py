@@ -260,9 +260,9 @@ def check(root, host, max_page_kb):
                 if target and not exists_as_page(target):
                     errors.append(f"sitemap.xml URL {loc!r} has no matching page")
             required_images = [
-                f"https://{host}/assets/karl-hargestam-portrait.jpg",
-                f"https://{host}/assets/karl-hargestam-preaching-stage.jpg",
-                f"https://{host}/assets/karl-and-jennifer-hargestam-pcg.jpg",
+                f"https://{host}/assets/portrait-speaking.jpg",
+                f"https://{host}/assets/tuxedo-podium.jpg",
+                f"https://{host}/assets/portrait-warm.jpg",
             ]
             for req in required_images:
                 if req not in image_locs:
